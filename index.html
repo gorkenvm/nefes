@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nefes · Sigarasız hayat</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Nefes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1E9C7F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E6F0ED; --surface:#F6FAF9; --ink:#15313A; --muted:#58707A; --line:#CBDDD8;
+  --fresh:#1E9C7F; --smoke:#9EA3A6; --sun:#DD8634; --night:#4253A9; --sos:#D2443C; --onsos:#FFFFFF;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1B20; --surface:#14262D; --ink:#E2EFEC; --muted:#93A8AE; --line:#23404A;
+    --fresh:#3DC5A1; --smoke:#5F676B; --sun:#F2A65A; --night:#8E9CF2; --sos:#EE5E56; --onsos:#FFFFFF;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1B20; --surface:#14262D; --ink:#E2EFEC; --muted:#93A8AE; --line:#23404A;
+  --fresh:#3DC5A1; --smoke:#5F676B; --sun:#F2A65A; --night:#8E9CF2; --sos:#EE5E56; --onsos:#FFFFFF;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size:17px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+main{max-width:560px; margin:0 auto; padding:16px 18px 120px}
+h2{font-size:1.45rem; font-weight:800; letter-spacing:-.01em; margin:44px 0 6px}
+h3{font-size:1.08rem; font-weight:600; margin:0}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+button{font:inherit; color:inherit; cursor:pointer}
+:focus-visible{outline:3px solid var(--fresh); outline-offset:3px; border-radius:6px}
+
+/* Hero */
+.hero{text-align:center; padding-top:10px}
+.hero svg{width:min(260px,70vw); height:auto; display:block; margin:0 auto}
+.lobe{transition:fill 1.2s ease}
+.smoke{animation:drift 7s ease-in-out infinite}
+.smoke:nth-child(2n){animation-duration:9s; animation-delay:-3s}
+.smoke:nth-child(3n){animation-duration:11s; animation-delay:-5s}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(6px,-10px)}}
+.timer{font-size:clamp(2.2rem,10vw,3.3rem); font-weight:800; letter-spacing:-.03em; line-height:1.05; margin-top:6px; font-variant-numeric:tabular-nums}
+.timer small{font-size:.42em; font-weight:600; color:var(--muted); letter-spacing:0; margin:0 .3em 0 .08em}
+.hero .caption{margin-top:6px; color:var(--muted)}
+.cta{display:inline-block; margin-top:14px; background:var(--fresh); color:#fff; border:0; border-radius:999px; padding:12px 22px; font-weight:600}
+
+/* Stats band */
+.band{display:grid; grid-template-columns:repeat(3,1fr); margin-top:26px; background:var(--surface); border-radius:20px; border:1px solid var(--line)}
+.band > div{padding:16px 10px; text-align:center}
+.band > div + div{border-left:1px solid var(--line)}
+.band svg{width:30px; height:30px}
+.band b{display:block; font-size:1.35rem; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; margin-top:4px}
+.band span{font-size:.82rem; color:var(--muted)}
+.yearly{margin-top:12px; text-align:center; font-size:.95rem; color:var(--muted)}
+.yearly b{color:var(--ink)}
+
+/* Healing */
+.heal{display:grid; gap:14px; margin-top:14px}
+.heal-item{display:grid; grid-template-columns:118px 1fr; gap:14px; align-items:center; background:var(--surface); border-radius:22px; padding:12px 16px 12px 12px; border:1px solid var(--line)}
+.heal-item svg{width:118px; height:96px; display:block; border-radius:14px}
+.bar{height:10px; background:var(--line); border-radius:99px; overflow:hidden; margin:10px 0 6px}
+.bar i{display:block; height:100%; border-radius:99px; transition:width .8s ease}
+.pct{font-weight:800; font-variant-numeric:tabular-nums}
+.heal-item p{font-size:.9rem}
+
+/* Timeline */
+.tl{list-style:none; padding:0; margin:16px 0 0; position:relative}
+.tl::before{content:""; position:absolute; left:11px; top:8px; bottom:8px; width:2px; background:var(--line)}
+.tl li{position:relative; padding:0 0 16px 38px}
+.tl li::before{content:""; position:absolute; left:4px; top:4px; width:16px; height:16px; border-radius:50%; background:var(--bg); border:2px solid var(--line)}
+.tl li.done::before{background:var(--fresh); border-color:var(--fresh)}
+.tl li.next::before{border-color:var(--fresh); box-shadow:0 0 0 5px color-mix(in srgb, var(--fresh) 22%, transparent)}
+.tl .when{font-weight:600}
+.tl li:not(.done) .what{color:var(--muted)}
+
+/* Jar */
+.jar-wrap{display:grid; grid-template-columns:130px 1fr; gap:18px; align-items:center; margin-top:14px}
+.jar-wrap svg{width:130px; height:auto}
+.jar-wrap .big{font-size:1.8rem; font-weight:800; letter-spacing:-.02em}
+
+/* Meds */
+.med-head{display:grid; grid-template-columns:110px 1fr; gap:16px; align-items:center; margin-top:14px}
+.med-head svg{width:110px; height:110px}
+.med-head h3{font-size:1.25rem; font-weight:800}
+.today-doses{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 8px}
+.today-doses.one{grid-template-columns:1fr}
+.dose-btn{display:flex; align-items:center; gap:12px; text-align:left; background:var(--surface); border:2px dashed var(--line); border-radius:20px; padding:14px; min-height:84px}
+.dose-btn svg{flex:0 0 auto}
+.dose-btn b{display:block; font-size:1rem}
+.dose-btn span{font-size:.85rem; color:var(--muted)}
+.dose-btn.on{border-style:solid; border-color:var(--fresh); background:color-mix(in srgb, var(--fresh) 14%, var(--surface))}
+.dose-btn.on span{color:var(--fresh); font-weight:600}
+.phases{display:grid; grid-template-columns:1fr 1fr 1.3fr; gap:8px; margin-top:22px}
+.phase{border-radius:16px; padding:12px 10px; border:2px solid transparent; background:color-mix(in srgb, var(--pc) 13%, var(--surface)); position:relative}
+.phase.now{border-color:var(--pc)}
+.phase.past{opacity:.55}
+.phase .pills{display:flex; gap:4px; height:24px; align-items:center}
+.phase b{display:block; font-size:.95rem; margin-top:6px}
+.phase span{font-size:.8rem; color:var(--muted)}
+.phase .tag{position:absolute; top:-10px; right:8px; background:var(--pc); color:#fff; font-size:.72rem; font-weight:600; padding:2px 8px; border-radius:99px}
+.cal{display:grid; grid-template-columns:38px repeat(7,1fr); gap:5px; margin-top:18px; align-items:center}
+.cal .wk{font-size:.72rem; color:var(--muted); font-weight:600}
+.cal button{aspect-ratio:1; border-radius:10px; border:2px solid transparent; background:color-mix(in srgb, var(--pc) 15%, transparent); padding:2px 0 0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:.72rem; color:var(--ink); min-width:0}
+.cal button i{display:flex; gap:3px}
+.cal button i::before,.cal button i::after{content:""; width:6px; height:6px; border-radius:50%; border:1.5px solid var(--pc)}
+.cal button i.one::after{display:none}
+.cal button i.m::before,.cal button i.e::after,.cal button i.me::before,.cal button i.me::after{background:var(--pc)}
+.cal button.full{background:var(--pc); color:#fff}
+.cal button.full i::before,.cal button.full i::after{border-color:#fff; background:#fff}
+.cal button.part{border-color:var(--pc)}
+.cal button.today{outline:2.5px solid var(--ink); outline-offset:1px}
+.cal button.future{opacity:.4; cursor:default}
+.legend{display:flex; gap:16px; margin-top:10px; font-size:.82rem; color:var(--muted); flex-wrap:wrap}
+
+/* Badges */
+.badges{display:flex; gap:12px; overflow-x:auto; padding:12px 2px 6px; scroll-snap-type:x mandatory}
+.badge{flex:0 0 92px; text-align:center; scroll-snap-align:start}
+.badge svg{width:80px; height:80px}
+.badge span{display:block; font-size:.82rem; font-weight:600; margin-top:2px}
+.badge.locked{opacity:.38}
+
+/* Reasons */
+.reasons{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
+.reason{background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:14px; display:flex; gap:10px; align-items:center; font-weight:600; font-size:.95rem}
+.reason svg{width:34px; height:34px; flex:0 0 34px}
+
+/* Settings */
+details{margin-top:44px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:4px 16px}
+summary{padding:12px 0; font-weight:600; cursor:pointer}
+label{display:block; margin:10px 0 14px; font-size:.9rem; color:var(--muted)}
+input{display:block; width:100%; margin-top:5px; padding:11px 12px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit}
+.row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+.btn{border:0; border-radius:12px; padding:11px 16px; font-weight:600; background:var(--fresh); color:#fff}
+.btn.ghost{background:transparent; border:1px solid var(--line); color:var(--ink)}
+
+/* Generic additions */
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 16px}
+.chip{border:2px solid var(--line); background:transparent; border-radius:99px; padding:8px 12px; font-size:.9rem; color:var(--ink)}
+.chip[aria-pressed="true"]{border-color:var(--fresh); background:color-mix(in srgb, var(--fresh) 16%, transparent); font-weight:600}
+.check{display:flex; align-items:center; gap:10px; color:var(--ink)}
+.check input{width:22px; height:22px; margin:0; display:inline-block}
+.welcome{justify-content:flex-start; overflow-y:auto; text-align:left}
+.welcome .inner{max-width:480px; width:100%; margin:0 auto}
+.welcome h3{font-size:1.6rem; font-weight:800; margin:8px 0 6px}
+footer{max-width:560px; margin:0 auto; padding:0 18px 130px; font-size:.82rem; color:var(--muted)}
+footer p + p{margin-top:8px}
+/* SOS */
+.sosbar{position:fixed; left:0; right:0; bottom:0; padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px)); background:linear-gradient(to top, var(--bg) 60%, transparent); display:flex; justify-content:center; z-index:5; pointer-events:none}
+.sosbar .sos{pointer-events:auto}
+button{touch-action:manipulation; -webkit-tap-highlight-color:transparent}
+.sos{width:100%; max-width:524px; border:0; border-radius:999px; padding:16px; background:var(--sos); color:var(--onsos); font-weight:800; font-size:1.05rem; box-shadow:0 8px 24px color-mix(in srgb, var(--sos) 35%, transparent)}
+.modal{position:fixed; inset:0; z-index:20; background:var(--bg); display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px))}
+.modal.open{display:flex}
+.breath{width:220px; height:220px; position:relative; margin:18px 0}
+.breath .ring{position:absolute; inset:0; border-radius:50%; background:color-mix(in srgb, var(--fresh) 22%, transparent); border:3px solid var(--fresh); transform:scale(.6); animation:breathe 10s ease-in-out infinite}
+@keyframes breathe{0%{transform:scale(.6)}40%{transform:scale(1)}100%{transform:scale(.6)}}
+.breath .word{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:800}
+.count{font-size:2.6rem; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.remind{min-height:3.2em; max-width:340px; margin:10px auto 22px; font-size:1.1rem; font-weight:600}
+.modal .row{justify-content:center}
+
+@media (prefers-reduced-motion:reduce){
+  .smoke,.breath .ring{animation:none}
+  .breath .ring{transform:scale(.85)}
+  .lobe,.bar i{transition:none}
+}
+@media (max-width:380px){
+  .heal-item{grid-template-columns:96px 1fr}
+  .heal-item svg{width:96px; height:78px}
+  .reasons{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main>
+
+  <section class="hero" aria-live="polite">
+    <svg id="lungs" viewBox="0 0 240 240" role="img" aria-label="Ciğerlerin temizleniyor"></svg>
+    <div class="timer" id="timer">–</div>
+    <p class="caption" id="caption"></p>
+    <div id="heroCta"></div>
+  </section>
+
+  <div class="band" role="group" aria-label="Kazançların">
+    <div>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="14" width="22" height="5" rx="1.5" fill="none" stroke="var(--muted)" stroke-width="2"/><rect x="21" y="14" width="4" height="5" fill="var(--sun)"/><path d="M4 28 28 4" stroke="var(--sos)" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <b id="sCigs">0</b><span>içilmeyen sigara</span>
+    </div>
+    <div>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="var(--sun)" stroke-width="2.5"/><text x="16" y="21.5" text-anchor="middle" font-size="14" font-weight="800" fill="var(--sun)">₺</text></svg>
+      <b id="sMoney">0 ₺</b><span>cebinde kaldı</span>
+    </div>
+    <div>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="var(--fresh)" stroke-width="2.5"/><path d="M16 9v7l5 3" fill="none" stroke="var(--fresh)" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <b id="sTime">0 sa</b><span>sigaraya gitmeyen zaman</span>
+    </div>
+  </div>
+  <p class="yearly" id="yearly"></p>
+
+  <h2>Vücudun iyileşiyor</h2>
+  <p class="muted">Her şerit, bıraktığın andan itibaren kendiliğinden dolar.</p>
+  <div class="heal" id="heal"></div>
+
+  <h2>İyileşme takvimi</h2>
+  <ol class="tl" id="tl"></ol>
+
+  <h2>Neden bırakıyorum</h2>
+  <div class="reasons" id="reasons"></div>
+
+  <h2>Kumbaram</h2>
+  <div class="jar-wrap">
+    <svg id="jar" viewBox="0 0 130 160" role="img" aria-label="Para kavanozu"></svg>
+    <div>
+      <p class="muted small">Hedefim</p>
+      <h3 id="goalName"></h3>
+      <p class="big" id="goalPct">%0</p>
+      <p class="muted small" id="goalLeft"></p>
+    </div>
+  </div>
+
+  <section id="medSec" hidden>
+  <h2>İlaç takibi</h2>
+  <p class="muted small">Vareniklin (ör. Dupons, Champix) için standart 12 haftalık şema.</p>
+  <div class="med-head">
+    <svg id="medRing" viewBox="0 0 120 120" role="img" aria-label="Alınan doz oranı"></svg>
+    <div><p class="muted small" id="medDay"></p><h3 id="medPhase"></h3><p class="small muted" id="medStreak"></p></div>
+  </div>
+  <p style="margin-top:18px; font-weight:600">Bugün aldığın dozun kutusuna dokun 👇</p>
+  <div class="today-doses" id="todayDoses" style="margin-top:8px"></div>
+  <p class="small muted">Tok karnına, bir bardak suyla. Doktorunun verdiği şema her zaman önceliklidir.</p>
+  <div class="phases" id="phases"></div>
+  <div class="cal" id="grid" aria-label="12 haftalık ilaç takvimi"></div>
+  <div class="legend"><span>Geçmiş bir güne dokun: sabah → sabah ve akşam → boş</span><span id="medProg"></span></div>
+  </section>
+
+  <h2>Rozetler</h2>
+  <div class="badges" id="badges"></div>
+
+  <details id="settings">
+    <summary>Ayarlar</summary>
+    <label>Bırakma tarihi ve saati
+      <input type="datetime-local" id="inQuit">
+    </label>
+    <label class="check"><input type="checkbox" id="inMedOn"> Vareniklin (ör. Dupons) kullanıyorum</label>
+    <label id="medDateLbl">İlaca başlama tarihi
+      <input type="date" id="inMed">
+    </label>
+    <label>Günde kaç sigara içiyordun
+      <input type="number" id="inPerDay" min="1" inputmode="numeric">
+    </label>
+    <label>Bir paketin fiyatı (₺)
+      <input type="number" id="inPrice" min="1" inputmode="decimal">
+    </label>
+    <p class="small muted" style="margin-top:4px">Neden bırakıyorsun? (dokunarak seç)</p>
+    <div class="chips" id="reasonChips"></div>
+    <label>Kumbara hedefi
+      <input type="text" id="inGoal">
+    </label>
+    <label>Hedefin tutarı (₺)
+      <input type="number" id="inGoalPrice" min="1" inputmode="numeric">
+    </label>
+    <div class="row">
+      <button class="btn" id="saveBtn">Kaydet</button>
+      <button class="btn ghost" id="resetBtn">Sayacı yeniden başlat</button>
+    </div>
+  </details>
+</main>
+<footer>
+  <p>Bu uygulama bilgilendirme ve motivasyon amaçlıdır, tıbbi tavsiye değildir. İlaç kullanımını ve dozunu mutlaka doktorunla belirle. İyileşme süreleri genel bilgilerdir, kişiden kişiye değişir.</p>
+  <p>Ücretsiz destek: ALO 171 Sigara Bırakma Danışma Hattı. Verilerin sadece bu cihazdaki tarayıcında saklanır.</p>
+</footer>
+<div class="modal welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <div class="inner">
+    <h3 id="wTitle">Sigarasız hayata hoş geldin</h3>
+    <p class="muted">Birkaç bilgiyle sayacını kuralım. Bunları sonra Ayarlar’dan değiştirebilirsin.</p>
+    <label>Günde kaç sigara içiyorsun
+      <input type="number" id="wPerDay" min="1" inputmode="numeric" placeholder="ör. 20">
+    </label>
+    <label>Bir paketin fiyatı (₺)
+      <input type="number" id="wPrice" min="1" inputmode="decimal" placeholder="ör. 100">
+    </label>
+    <label>Bırakma tarihi ve saati (henüz belli değilse boş bırak)
+      <input type="datetime-local" id="wQuit">
+    </label>
+    <label class="check"><input type="checkbox" id="wMedOn"> Vareniklin (ör. Dupons) kullanıyorum</label>
+    <label id="wMedLbl" hidden>İlaca başlama tarihi
+      <input type="date" id="wMed">
+    </label>
+    <p class="small muted">Neden bırakıyorsun? (dokunarak seç)</p>
+    <div class="chips" id="wChips"></div>
+    <p class="small" id="wErr" style="color:var(--sos); min-height:1.2em"></p>
+    <button class="btn" id="wStart" style="width:100%; padding:15px">Başla</button>
+  </div>
+</div>
+
+<div class="sosbar"><button class="sos" id="sosBtn">Canım sigara istiyor</button></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <h3 id="mTitle">Bu istek birkaç dakikada geçer</h3>
+  <div class="breath"><div class="ring"></div><div class="word" id="bWord">Nefes al</div></div>
+  <div class="count" id="mCount">4:00</div>
+  <p class="remind" id="mReason"></p>
+  <div class="row">
+    <button class="btn" id="doneBtn">Kriz geçti</button>
+    <button class="btn ghost" id="closeBtn">Kapat</button>
+  </div>
+  <p class="muted small" id="mStat"></p>
+</div>
+
+<script>
+const KEY = 'nefes-genel-v1';
+const DEF = { quit:'', medOn:false, medStart:'', perDay:20, price:0, goalName:'Kendime bir ödül', goalPrice:10000, taken:{}, cravings:0, reasons:['saglik','ciger','kondisyon','para'], setup:false };
+let S = load();
+function load(){ try{ const r = localStorage.getItem(KEY); return r ? Object.assign({}, DEF, JSON.parse(r)) : Object.assign({}, DEF); }catch(e){ return Object.assign({}, DEF); } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+const $ = id => document.getElementById(id);
+const nf = new Intl.NumberFormat('tr-TR', {maximumFractionDigits:0});
+const tl = n => nf.format(Math.max(0, n)) + ' ₺';
+const clamp = (x,a=0,b=1) => Math.min(b, Math.max(a, x));
+const mix = p => `color-mix(in srgb, var(--fresh) ${Math.round(p*100)}%, var(--smoke))`;
+const H = 3600000;
+
+function hoursSince(){ if(!S.quit) return null; const t = new Date(S.quit).getTime(); if(isNaN(t)) return null; return (Date.now()-t)/H; }
+function dur(h){
+  if (h < 1) return Math.round(h*60) + ' dakika';
+  if (h < 48) return Math.round(h) + ' saat';
+  if (h < 24*60) return Math.round(h/24) + ' gün';
+  if (h < 24*365) return Math.round(h/24/30) + ' ay';
+  return Math.round(h/24/365) + ' yıl';
+}
+function overall(h){ return h == null || h <= 0 ? 0 : clamp(Math.log(1+h)/Math.log(1+8760)); }
+
+/* ---------- Illustrations ---------- */
+function lungsSVG(p, mini){
+  const lobe = 'M96 62 C70 62 40 104 38 162 C36 204 52 228 82 224 C102 221 110 200 110 170 L110 88 C110 72 104 62 96 62Z';
+  let smoke = '';
+  if (!mini){
+    const pts = [[60,120,9],[78,160,7],[56,190,8],[180,118,8],[164,165,9],[186,195,7],[120,40,6],[92,100,5],[150,95,6]];
+    smoke = pts.map(([x,y,r]) => `<circle class="smoke" cx="${x}" cy="${y}" r="${r}" fill="var(--smoke)" opacity="${(0.55*(1-p)).toFixed(2)}"/>`).join('');
+    const sparks = p > .05 ? [[40,70],[200,72],[24,150],[214,150]].map(([x,y],i) => `<path d="M${x} ${y-7}v14M${x-7} ${y}h14" stroke="var(--fresh)" stroke-width="2.5" stroke-linecap="round" opacity="${clamp(p*2 - i*.15).toFixed(2)}"/>`).join('') : '';
+    smoke += sparks;
+  }
+  const veins = `<path d="M110 100 C96 112 84 126 74 150 M98 130 C88 140 82 160 80 182" fill="none" stroke="var(--surface)" stroke-width="3" stroke-linecap="round" opacity=".55"/>`;
+  return `
+    <rect x="114" y="12" width="12" height="60" rx="6" fill="${mix(p)}" class="lobe"/>
+    <path d="${lobe}" fill="${mix(p)}" class="lobe"/>
+    <g transform="translate(240 0) scale(-1 1)"><path d="${lobe}" fill="${mix(p)}" class="lobe"/>${veins}</g>
+    ${veins}${smoke}`;
+}
+
+function stairsSVG(p){
+  const k = Math.round(clamp(p)*4), x = 22 + 20*k, y = 84 - 14*k;
+  return `<svg viewBox="0 0 120 96" aria-hidden="true"><rect width="120" height="96" fill="color-mix(in srgb, var(--sun) 14%, transparent)"/>
+    <path d="M6 88 H26 V74 H46 V60 H66 V46 H86 V32 H114" fill="none" stroke="var(--sun)" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M104 32 V12 l10 5 -10 5" fill="var(--sun)" stroke="var(--sun)" stroke-width="2" stroke-linejoin="round"/>
+    <g stroke="var(--ink)" stroke-width="3" stroke-linecap="round" fill="none">
+      <circle cx="${x}" cy="${y-28}" r="5" fill="var(--ink)"/>
+      <path d="M${x} ${y-22} L${x-2} ${y-10} M${x-2} ${y-10} L${x+6} ${y-4} M${x-2} ${y-10} L${x-8} ${y-2} M${x} ${y-18} L${x+8} ${y-14} M${x} ${y-18} L${x-7} ${y-20}"/>
+    </g></svg>`;
+}
+
+function sleepSVG(p){
+  let d = 'M8 78', seed = 7;
+  for (let i = 0; i <= 26; i++){
+    seed = (seed*9301 + 49297) % 233280;
+    const x = 8 + i*4, jitter = (seed/233280 - .5) * 14 * (1-p);
+    d += ` L${x} ${(78 + Math.sin(i/2.2)*5 + jitter).toFixed(1)}`;
+  }
+  const zs = Math.round(1 + p*2);
+  let z = '';
+  for (let i = 0; i < zs; i++) z += `<text x="${60 + i*10}" y="${34 - i*8}" font-size="${10 + i*3}" font-weight="800" fill="var(--night)">z</text>`;
+  return `<svg viewBox="0 0 120 96" aria-hidden="true"><rect width="120" height="96" fill="color-mix(in srgb, var(--night) 16%, transparent)"/>
+    <path d="M100 12 a14 14 0 1 0 10 22 a11 11 0 1 1 -10 -22z" fill="var(--night)"/>
+    <rect x="14" y="48" width="74" height="14" rx="4" fill="var(--night)" opacity=".85"/>
+    <rect x="16" y="40" width="18" height="10" rx="4" fill="var(--surface)"/>
+    <circle cx="28" cy="38" r="7" fill="var(--ink)"/>
+    <path d="M36 44 Q60 36 86 46" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" fill="none" opacity=".8"/>
+    ${z}<path d="${d}" fill="none" stroke="var(--fresh)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+
+function smellSVG(p){
+  const o = (.2 + .8*clamp(p)).toFixed(2);
+  return `<svg viewBox="0 0 120 96" aria-hidden="true"><rect width="120" height="96" fill="color-mix(in srgb, var(--fresh) 12%, transparent)"/>
+    <g fill="none" stroke="var(--sun)" stroke-width="3" stroke-linecap="round" opacity="${o}">
+      <path d="M34 40 c-6 -8 6 -12 0 -22"/><path d="M48 40 c-6 -8 6 -12 0 -22"/><path d="M62 40 c-6 -8 6 -12 0 -22"/></g>
+    <path d="M24 46 H72 V64 a18 18 0 0 1 -18 18 H42 a18 18 0 0 1 -18 -18Z" fill="var(--ink)"/>
+    <path d="M72 52 h6 a8 8 0 0 1 0 16 h-7" fill="none" stroke="var(--ink)" stroke-width="4"/>
+    <g opacity="${o}"><circle cx="98" cy="46" r="5" fill="var(--sun)"/>
+      <circle cx="98" cy="36" r="6" fill="var(--fresh)"/><circle cx="108" cy="46" r="6" fill="var(--fresh)"/>
+      <circle cx="98" cy="56" r="6" fill="var(--fresh)"/><circle cx="88" cy="46" r="6" fill="var(--fresh)"/>
+      <circle cx="98" cy="46" r="5" fill="var(--sun)"/>
+      <path d="M98 62 V86" stroke="var(--fresh)" stroke-width="3"/></g></svg>`;
+}
+function miniLungs(p){
+  return `<svg viewBox="0 0 120 96" aria-hidden="true"><rect width="120" height="96" fill="color-mix(in srgb, var(--fresh) 14%, transparent)"/>
+    <g transform="translate(14 2) scale(.38)">${lungsSVG(p, true)}</g></svg>`;
+}
+
+/* ---------- Content ---------- */
+const DOMAINS = [
+  { title:'Ciğerlerin', color:'var(--fresh)', full:24*270, art:miniLungs, steps:[
+    [12,'Kandaki karbonmonoksit normale döndü; hücrelerine daha çok oksijen gidiyor.'],
+    [72,'Bronşlar gevşedi, nefes almak kolaylaştı.'],
+    [24*30,'Akciğeri temizleyen tüycükler (silyalar) kendini onarıyor.'],
+    [24*270,'Öksürük ve nefes darlığı belirgin şekilde azaldı.'] ]},
+  { title:'Kondisyonun', color:'var(--sun)', full:24*84, art:stairsSVG, steps:[
+    [24*14,'Kan dolaşımın iyileşmeye başladı.'],
+    [24*42,'Yürüyüş ve merdiven daha az nefes nefese bırakıyor.'],
+    [24*84,'Akciğer fonksiyonun arttı; kondisyonun belirgin şekilde daha iyi.'] ]},
+  { title:'Uykun ve nefesin', color:'var(--night)', full:24*56, art:sleepSVG, steps:[
+    [72,'Boğazdaki duman tahrişi azalmaya başladı.'],
+    [24*14,'Üst solunum yolundaki şişlik geriliyor; gece nefesin daha rahat.'],
+    [24*56,'Daha az tahriş, daha rahat nefes ve daha dinlendirici uyku.'] ]},
+  { title:'Koku ve tat', color:'var(--sun)', full:24*14, art:smellSVG, steps:[
+    [48,'Koku ve tat duyuların canlanmaya başladı.'],
+    [24*14,'Kahvenin, yemeğin tadı netleşti; üstündeki sigara kokusu gitti.'] ]},
+];
+const TIMELINE = [
+  [1/3,'20 dakika','Nabzın ve tansiyonun düşmeye başlar.'],
+  [12,'12 saat','Kandaki karbonmonoksit normale döner.'],
+  [48,'2 gün','Koku ve tat geri gelmeye başlar.'],
+  [72,'3 gün','Bronşlar gevşer, nefes kolaylaşır.'],
+  [24*14,'2 hafta','Dolaşım iyileşir, yürümek kolaylaşır.'],
+  [24*90,'3 ay','Akciğer fonksiyonu belirgin şekilde artar.'],
+  [24*270,'9 ay','Öksürük ve nefes darlığı azalır.'],
+  [8760,'1 yıl','Koroner kalp hastalığı riski yarıya iner.'],
+];
+const BADGES = [[24,'1. gün'],[72,'3 gün'],[168,'1 hafta'],[336,'2 hafta'],[720,'1 ay'],[2160,'3 ay'],[4380,'6 ay'],[8760,'1 yıl']];
+const RC = {
+  saglik:['Sağlığım için','<path d="M17 30 C6 22 3 16 3 11 a7 7 0 0 1 14 -2 a7 7 0 0 1 14 2 c0 5 -3 11 -14 19z" fill="var(--sos)"/>','Sağlığım her sigarasız saatte biraz daha iyileşiyor.'],
+  ciger:['Ciğerlerim için','<path d="M14 9 C8 9 4 17 4 24 C4 30 8 31 11 30 C14 29 15 26 15 22 V11 C15 10 15 9 14 9Z M20 9 C26 9 30 17 30 24 C30 30 26 31 23 30 C20 29 19 26 19 22 V11 C19 10 19 9 20 9Z" fill="var(--fresh)"/>','Ciğerlerim her sigarasız saatte biraz daha temizleniyor.'],
+  kondisyon:['Kondisyonum için','<path d="M3 30 H11 V23 H18 V16 H25 V9 H31" fill="none" stroke="var(--sun)" stroke-width="3" stroke-linejoin="round"/>','Merdivenleri nefes nefese çıkmak istemiyorum.'],
+  uyku:['Daha iyi uyku için','<path d="M22 6 a11 11 0 1 0 8 16 a8 8 0 1 1 -8 -16z" fill="var(--night)"/>','Daha rahat nefes, daha dinlenmiş sabahlar.'],
+  aile:['Ailem için','<circle cx="11" cy="10" r="5" fill="var(--night)"/><circle cx="24" cy="13" r="4" fill="var(--sun)"/><path d="M3 30 a8 8 0 0 1 16 0z" fill="var(--night)"/><path d="M17 30 a7 7 0 0 1 14 0z" fill="var(--sun)"/>','Sevdiklerimle daha uzun ve sağlıklı yıllar geçirmek istiyorum.'],
+  koku:['Kokudan kurtulmak için','<path d="M9 14 c-4 -4 4 -6 0 -11 M17 14 c-4 -4 4 -6 0 -11 M25 14 c-4 -4 4 -6 0 -11" fill="none" stroke="var(--sun)" stroke-width="2.5" stroke-linecap="round"/><rect x="5" y="18" width="24" height="12" rx="5" fill="var(--sun)"/>','Üstüm, ellerim, evim sigara kokmayacak.'],
+  alerji:['Boğazım ve alerjim için','<path d="M17 4 C24 12 28 17 28 22 a11 11 0 0 1 -22 0 C6 17 10 12 17 4Z" fill="var(--fresh)"/>','Duman yok, tahriş yok.'],
+  ozgurluk:['Özgürlüğüm için','<path d="M6 20 C10 10 24 10 28 20 M10 16 L4 10 M24 16 L30 10" fill="none" stroke="var(--fresh)" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="24" r="5" fill="var(--fresh)"/>','Bir paketin beni yönetmesine izin vermiyorum.'],
+  para:['Cebim için','<circle cx="17" cy="17" r="13" fill="none" stroke="var(--sun)" stroke-width="3"/><text x="17" y="23" text-anchor="middle" font-size="15" font-weight="800" fill="var(--sun)">₺</text>',null],
+};
+function renderChips(el){
+  el.innerHTML = Object.keys(RC).map(k => `<button type="button" class="chip" data-r="${k}" aria-pressed="${S.reasons.includes(k)}">${RC[k][0]}</button>`).join('');
+}
+function bindChips(el){
+  el.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const k = b.dataset.r;
+    S.reasons = S.reasons.includes(k) ? S.reasons.filter(x => x !== k) : S.reasons.concat(k);
+    b.setAttribute('aria-pressed', S.reasons.includes(k));
+    save(); renderReasons();
+  });
+}
+
+/* ---------- Render ---------- */
+function renderHero(){
+  const h = hoursSince(), p = overall(h);
+  $('lungs').innerHTML = lungsSVG(p, false);
+  if (h == null){
+    $('timer').innerHTML = 'Hazırlık';
+    if (S.medOn && S.medStart){
+      const m = new Date(S.medStart + 'T00:00:00');
+      const a = new Date(m.getTime() + 7*24*H), b = new Date(m.getTime() + 13*24*H);
+      const f = d => d.toLocaleDateString('tr-TR', {day:'numeric', month:'long'});
+      $('caption').textContent = `Vareniklin kullanırken bırakma günü genelde ilacın 8. ile 14. günü arasıdır: ${f(a)} – ${f(b)}. Doktorunla kararlaştırdığın günü seç.`;
+    } else {
+      $('caption').textContent = 'Bir bırakma günü seç. Sayaç o andan itibaren işlemeye başlar.';
+    }
+    $('heroCta').innerHTML = '<button class="cta" id="pickDate">Bırakma gününü seç</button>';
+    $('pickDate').onclick = () => { $('settings').open = true; $('inQuit').focus(); };
+  } else if (h < 0){
+    const t = -h;
+    $('timer').innerHTML = `${Math.floor(t/24)}<small>gün</small>${Math.floor(t%24)}<small>saat</small>`;
+    $('caption').textContent = 'bırakma gününe kaldı. Ciğerlerin seni bekliyor.';
+    $('heroCta').innerHTML = '';
+  } else {
+    const d = Math.floor(h/24), hr = Math.floor(h%24), mi = Math.floor((h*60)%60), s = Math.floor((h*3600)%60);
+    $('timer').innerHTML = d > 0
+      ? `${d}<small>gün</small>${hr}<small>sa</small>${String(mi).padStart(2,'0')}<small>dk</small>`
+      : `${hr}<small>sa</small>${String(mi).padStart(2,'0')}<small>dk</small>${String(s).padStart(2,'0')}<small>sn</small>`;
+    $('caption').textContent = 'sigarasız. Duman her saat biraz daha dağılıyor.';
+    $('heroCta').innerHTML = '';
+  }
+}
+function renderStats(){
+  const h = Math.max(0, hoursSince() ?? 0);
+  const cigs = h/24 * S.perDay;
+  $('sCigs').textContent = nf.format(Math.floor(cigs));
+  $('sMoney').textContent = tl(cigs * S.price / 20);
+  const mins = cigs * 6;
+  $('sTime').textContent = mins < 60 ? Math.round(mins) + ' dk' : nf.format(Math.floor(mins/60)) + ' sa';
+  const yc = S.perDay*365;
+  $('yearly').innerHTML = `Bir yılda: <b>${nf.format(yc)}</b> sigara, <b>${nf.format(Math.round(yc/20))}</b> paket, <b>${tl(yc/20*S.price)}</b>`;
+}
+function renderHeal(){
+  const h = Math.max(0, hoursSince() ?? 0);
+  $('heal').innerHTML = DOMAINS.map(D => {
+    const p = clamp(h / D.full);
+    let reached = D.steps.filter(s => h >= s[0]).pop();
+    let next = D.steps.find(s => h < s[0]);
+    let txt = reached ? reached[1] : `${dur(next[0])} sonra: ${next[1]}`;
+    if (reached && next) txt += ` <span class="muted">Sıradaki: ${dur(next[0] - h)} sonra.</span>`;
+    return `<div class="heal-item">${D.art(p)}<div>
+      <h3>${D.title} <span class="pct" style="color:${D.color}">%${Math.round(p*100)}</span></h3>
+      <div class="bar"><i style="width:${(p*100).toFixed(1)}%; background:${D.color}"></i></div>
+      <p>${txt}</p></div></div>`;
+  }).join('');
+}
+function renderTimeline(){
+  const h = hoursSince() ?? -1;
+  let nextMarked = false;
+  $('tl').innerHTML = TIMELINE.map(([t,w,txt]) => {
+    let c = h >= t ? 'done' : (!nextMarked ? (nextMarked = true, 'next') : '');
+    return `<li class="${c}"><span class="when">${w}</span><br><span class="what">${txt}</span></li>`;
+  }).join('');
+}
+function renderReasons(){
+  const list = S.reasons.filter(k => RC[k]);
+  $('reasons').innerHTML = list.length
+    ? list.map(k => `<div class="reason"><svg viewBox="0 0 34 34" aria-hidden="true">${RC[k][1]}</svg>${RC[k][0]}</div>`).join('')
+    : '<p class="muted">Ayarlar’dan sebeplerini seç; kriz anında sana bunları hatırlatacağım.</p>';
+}
+function renderJar(){
+  const h = Math.max(0, hoursSince() ?? 0);
+  const money = h/24 * S.perDay * S.price/20;
+  const p = clamp(money / S.goalPrice);
+  const top = 40, bot = 150, y = bot - (bot-top)*p;
+  let coins = '';
+  for (let i = 0; i < Math.floor(p*14); i++){
+    const cx = 32 + (i%4)*22, cy = bot - 8 - Math.floor(i/4)*16;
+    if (cy > y) coins += `<ellipse cx="${cx}" cy="${cy}" rx="9" ry="5" fill="var(--sun)" stroke="var(--surface)" stroke-width="1.5"/>`;
+  }
+  $('jar').innerHTML = `
+    <defs><clipPath id="jc"><path d="M22 40 h86 v100 a12 12 0 0 1 -12 12 h-62 a12 12 0 0 1 -12 -12z"/></clipPath></defs>
+    <g clip-path="url(#jc)"><rect x="0" y="${y}" width="130" height="160" fill="color-mix(in srgb, var(--sun) 30%, transparent)"/>${coins}</g>
+    <path d="M22 40 h86 v100 a12 12 0 0 1 -12 12 h-62 a12 12 0 0 1 -12 -12z" fill="none" stroke="var(--ink)" stroke-width="3"/>
+    <rect x="30" y="22" width="70" height="18" rx="5" fill="var(--ink)"/>`;
+  $('goalName').textContent = S.goalName + ' · ' + tl(S.goalPrice);
+  $('goalPct').textContent = '%' + Math.floor(p*100);
+  const left = S.goalPrice - money, perDay = S.perDay*S.price/20;
+  $('goalLeft').textContent = left > 0 ? `Kalan ${tl(left)} · yaklaşık ${Math.ceil(left/perDay)} gün` : 'Hedefe ulaştın. Kendini ödüllendir!';
+}
+function dayKey(d){ return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+const PHASES = [
+  {from:1, to:3, mg:0.5, n:1, c:'var(--night)', label:'Gün 1–3'},
+  {from:4, to:7, mg:0.5, n:2, c:'var(--sun)', label:'Gün 4–7'},
+  {from:8, to:84, mg:1, n:2, c:'var(--fresh)', label:'Gün 8–84'},
+];
+const phaseOf = i => PHASES.find(p => i >= p.from && i <= p.to);
+const mgTxt = mg => mg === 1 ? '1 mg' : '0,5 mg';
+function bits(k){ const v = S.taken[k]; return v === true ? 1 : (+v || 0); }
+function doneCount(b, p){ return ((b & 1) ? 1 : 0) + ((p && p.n === 2 && (b & 2)) ? 1 : 0); }
+function pill(mg, color, filled){
+  const w = mg === 1 ? 44 : 32, h = mg === 1 ? 20 : 16;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect x="1.5" y="1.5" width="${w-3}" height="${h-3}" rx="${(h-3)/2}" fill="${filled ? color : 'none'}" stroke="${color}" stroke-width="2.5"/><path d="M${w/2} 2 V${h-2}" stroke="${filled ? 'var(--surface)' : color}" stroke-width="2"/></svg>`;
+}
+function medState(){
+  const start = new Date(S.medStart + 'T00:00:00');
+  const today = new Date(); today.setHours(0,0,0,0);
+  return { start, today, idx: Math.round((today - start)/(24*H)) + 1 };
+}
+function renderMeds(){
+  $('medSec').hidden = !(S.medOn && S.medStart);
+  if ($('medSec').hidden) return;
+  const { start, today, idx } = medState();
+  const ph = phaseOf(idx), tk = dayKey(today);
+  $('medDay').textContent = idx < 1 ? 'Tedavi henüz başlamadı' : idx > 84 ? '12 hafta tamamlandı' : `Bugün ${idx}. gün · ${Math.ceil(idx/7)}. hafta`;
+  $('medPhase').textContent = ph ? `${mgTxt(ph.mg)}, günde ${ph.n} kez` : (idx > 84 ? 'Tebrikler!' : '');
+  const tb = $('todayDoses');
+  if (ph){
+    const b = bits(tk);
+    const slots = ph.n === 1 ? [[1,'Günlük doz']] : [[1,'Sabah'],[2,'Akşam']];
+    tb.className = 'today-doses' + (ph.n === 1 ? ' one' : '');
+    tb.innerHTML = slots.map(([bit,name]) => { const on = !!(b & bit);
+      return `<button class="dose-btn ${on ? 'on' : ''}" data-bit="${bit}" aria-pressed="${on}">${pill(ph.mg, ph.c, on)}<div><b>${name} · ${mgTxt(ph.mg)}</b><span>${on ? 'Alındı ✓' : 'Aldıysan dokun'}</span></div></button>`; }).join('');
+  } else { tb.className = 'today-doses one'; tb.innerHTML = ''; }
+  $('phases').innerHTML = PHASES.map(p => {
+    const now = idx >= p.from && idx <= p.to, past = idx > p.to;
+    const pills = Array.from({length:p.n}, () => pill(p.mg, p.c, true)).join('');
+    return `<div class="phase ${now ? 'now' : ''} ${past ? 'past' : ''}" style="--pc:${p.c}">${now ? '<span class="tag">Şu an</span>' : ''}<div class="pills">${pills}</div><b>${p.label}</b><span>${mgTxt(p.mg)} × ${p.n}${past ? ' ✓' : ''}</span></div>`;
+  }).join('');
+  let html = '', taken = 0, total = 0;
+  for (let w = 0; w < 12; w++){
+    html += `<span class="wk">${w+1}. hf</span>`;
+    for (let j = 0; j < 7; j++){
+      const i = w*7 + j, n = i + 1, p = phaseOf(n);
+      const d = new Date(start.getTime() + i*24*H), k = dayKey(d);
+      const b = bits(k), cnt = doneCount(b, p);
+      taken += cnt; total += p.n;
+      const fut = d > today, full = cnt >= p.n, part = cnt > 0 && !full;
+      const dot = (p.n === 1 ? 'one ' : '') + ((b === 3 && p.n === 2) ? 'me' : (b & 1) ? 'm' : (b & 2) ? 'e' : '');
+      html += `<button style="--pc:${p.c}" class="${full ? 'full' : ''} ${part ? 'part' : ''} ${k === tk ? 'today' : ''} ${fut ? 'future' : ''}" data-k="${k}" data-n="${p.n}" ${fut ? 'disabled' : ''} aria-label="${n}. gün, ${cnt}/${p.n} doz">${n}<i class="${dot}"></i></button>`;
+    }
+  }
+  $('grid').innerHTML = html;
+  $('medProg').textContent = `${taken} / ${total} doz`;
+  const pr = total ? taken/total : 0, C = 2*Math.PI*50;
+  $('medRing').innerHTML = `<circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="var(--fresh)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C*pr).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/><text x="60" y="60" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)">%${Math.round(pr*100)}</text><text x="60" y="80" text-anchor="middle" font-size="11" fill="var(--muted)">${taken}/${total} doz</text>`;
+  let s = 0;
+  for (let i = Math.min(idx, 84); i >= 1; i--){
+    const d = new Date(start.getTime() + (i-1)*24*H), p = phaseOf(i);
+    if (doneCount(bits(dayKey(d)), p) >= p.n) s++; else if (i === idx) continue; else break;
+  }
+  $('medStreak').textContent = s ? `${s} gündür eksiksiz 🔥` : 'Bugünkü dozlarını işaretle';
+}
+function renderBadges(){
+  const h = hoursSince() ?? -1;
+  $('badges').innerHTML = BADGES.map(([t,l]) => {
+    const ok = h >= t;
+    return `<div class="badge ${ok ? '' : 'locked'}"><svg viewBox="0 0 80 80" aria-hidden="true">
+      <circle cx="40" cy="40" r="34" fill="${ok ? 'var(--fresh)' : 'none'}" stroke="var(--fresh)" stroke-width="4"/>
+      <path d="M26 41 l9 9 19 -20" fill="none" stroke="${ok ? '#fff' : 'var(--line)'}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>${l}</span></div>`;
+  }).join('');
+}
+function renderAll(){ renderHero(); renderStats(); renderHeal(); renderTimeline(); renderJar(); renderMeds(); renderBadges(); }
+
+/* ---------- Events ---------- */
+$('grid').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b || b.disabled) return;
+  const k = b.dataset.k, n = +b.dataset.n, cur = bits(k);
+  const next = n === 1 ? (cur ? 0 : 1) : (cur === 0 ? 1 : cur === 3 ? 0 : 3);
+  S.taken = Object.assign({}, S.taken);
+  if (next) S.taken[k] = next; else delete S.taken[k];
+  save(); renderMeds();
+});
+$('todayDoses').addEventListener('click', e => {
+  const b = e.target.closest('button[data-bit]'); if (!b) return;
+  const k = dayKey(medState().today), v = bits(k) ^ (+b.dataset.bit);
+  S.taken = Object.assign({}, S.taken);
+  if (v) S.taken[k] = v; else delete S.taken[k];
+  save(); renderMeds();
+});
+function fillForm(){
+  $('inQuit').value = S.quit; $('inMed').value = S.medStart; $('inMedOn').checked = !!S.medOn;
+  $('medDateLbl').hidden = !S.medOn;
+  $('inPerDay').value = S.perDay || ''; $('inPrice').value = S.price || '';
+  $('inGoal').value = S.goalName; $('inGoalPrice').value = S.goalPrice;
+  renderChips($('reasonChips'));
+}
+function readForm(){
+  S.quit = $('inQuit').value; S.medOn = $('inMedOn').checked; S.medStart = $('inMed').value;
+  $('medDateLbl').hidden = !S.medOn;
+  S.perDay = +$('inPerDay').value || S.perDay; S.price = +$('inPrice').value || S.price;
+  S.goalName = $('inGoal').value.trim() || DEF.goalName; S.goalPrice = +$('inGoalPrice').value || DEF.goalPrice;
+  save(); renderAll();
+}
+['inQuit','inMed','inMedOn','inPerDay','inPrice','inGoal','inGoalPrice'].forEach(id => {
+  $(id).addEventListener('change', readForm);
+  if (id !== 'inMedOn') $(id).addEventListener('blur', readForm);
+});
+bindChips($('reasonChips'));
+$('saveBtn').onclick = () => { readForm(); $('settings').open = false; window.scrollTo({top:0, behavior:'smooth'}); };
+$('resetBtn').onclick = () => {
+  if (!confirm('Sayaç şu andan itibaren yeniden başlasın mı? Bu bir yenilgi değil, yeni bir başlangıç.')) return;
+  const n = new Date(); n.setSeconds(0,0);
+  S.quit = new Date(n.getTime() - n.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  save(); fillForm(); renderAll();
+};
+
+/* SOS */
+let sosTimer = null, sosEnd = 0, sosStart = 0, rIdx = 0;
+function sosLines(){
+  const yc = S.perDay*365;
+  const lines = S.reasons.filter(k => RC[k]).map(k => k === 'para' ? `Bu yıl cebimde ${tl(yc/20*S.price)} kalacak.` : RC[k][2]);
+  return lines.concat(['Bu istek dalga gibi: yükselir ve geçer.', 'Birkaç dakika dayan, sonra çok daha kolay olacak.']);
+}
+function tickSos(){
+  const left = Math.max(0, sosEnd - Date.now());
+  const s = Math.ceil(left/1000);
+  $('mCount').textContent = Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+  const ph = ((Date.now() - sosStart)/1000) % 10;
+  $('bWord').textContent = ph < 4 ? 'Nefes al' : 'Nefes ver';
+  const lines = sosLines(), ni = Math.floor((Date.now() - sosStart)/7000) % lines.length;
+  if (ni !== rIdx){ rIdx = ni; $('mReason').textContent = lines[ni]; }
+  if (left === 0){ $('mTitle').textContent = 'Dört dakika geçti. Sen kazandın.'; }
+}
+$('sosBtn').onclick = () => {
+  sosStart = Date.now(); sosEnd = sosStart + 4*60*1000; rIdx = -1;
+  $('mTitle').textContent = 'Bu istek birkaç dakikada geçer';
+  $('mStat').textContent = S.cravings ? `Şimdiye kadar ${S.cravings} krizi atlattın.` : '';
+  $('modal').classList.add('open'); tickSos();
+  sosTimer = setInterval(tickSos, 250); $('doneBtn').focus();
+};
+function closeSos(){ clearInterval(sosTimer); $('modal').classList.remove('open'); $('sosBtn').focus(); }
+$('doneBtn').onclick = () => { S.cravings = (S.cravings||0) + 1; save(); closeSos(); };
+$('closeBtn').onclick = closeSos;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('modal').classList.contains('open')) closeSos(); });
+
+/* Init */
+function openWelcome(){
+  $('wPerDay').value = ''; $('wPrice').value = ''; $('wQuit').value = '';
+  renderChips($('wChips'));
+  $('welcome').classList.add('open');
+}
+$('wMedOn').addEventListener('change', () => { $('wMedLbl').hidden = !$('wMedOn').checked; });
+bindChips($('wChips'));
+$('wStart').onclick = () => {
+  const per = +$('wPerDay').value, price = +$('wPrice').value;
+  if (!per || !price){ $('wErr').textContent = 'Günlük sigara sayısını ve paket fiyatını gir.'; return; }
+  if ($('wMedOn').checked && !$('wMed').value){ $('wErr').textContent = 'İlaca başlama tarihini gir ya da kutucuğu kaldır.'; return; }
+  S.perDay = per; S.price = price; S.quit = $('wQuit').value;
+  S.medOn = $('wMedOn').checked; S.medStart = S.medOn ? $('wMed').value : '';
+  S.setup = true; save();
+  $('welcome').classList.remove('open');
+  fillForm(); renderReasons(); renderAll(); window.scrollTo(0,0);
+};
+renderReasons(); fillForm(); renderAll();
+if (!S.setup) openWelcome();
+setInterval(() => { renderHero(); renderStats(); }, 1000);
+setInterval(() => { renderHeal(); renderTimeline(); renderJar(); renderBadges(); renderMeds(); }, 60000);
+</script>
+</body>
+</html>

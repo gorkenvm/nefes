@@ -1,0 +1,12 @@
+{
+  "name": "Nefes · Sigarasız hayat",
+  "short_name": "Nefes",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#E6F0ED",
+  "theme_color": "#1E9C7F",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
