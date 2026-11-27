@@ -154,7 +154,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 details{margin-top:44px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:4px 16px}
 summary{padding:12px 0; font-weight:600; cursor:pointer}
 label{display:block; margin:10px 0 14px; font-size:.9rem; color:var(--muted)}
-input{display:block; width:100%; margin-top:5px; padding:11px 12px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; font-size:max(16px, 1em)}
+input,select{display:block; width:100%; margin-top:5px; padding:11px 12px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; font-size:max(16px, 1em)}
 .row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px}
 .btn{border:0; border-radius:12px; padding:11px 16px; font-weight:600; background:var(--fresh); color:#fff}
 .btn.ghost{background:transparent; border:1px solid var(--line); color:var(--ink)}
@@ -165,6 +165,7 @@ input{display:block; width:100%; margin-top:5px; padding:11px 12px; border-radiu
 .chip[aria-pressed="true"]{border-color:var(--fresh); background:color-mix(in srgb, var(--fresh) 16%, transparent); font-weight:600}
 .check{display:flex; align-items:center; gap:10px; color:var(--ink)}
 .check input{margin:0; flex:none}
+select{appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2358707A' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; background-size:12px 8px; padding-right:38px; cursor:pointer}
 input[type="checkbox"]{appearance:auto; -webkit-appearance:checkbox; width:24px; height:24px; padding:0; border:0; background:none; accent-color:var(--fresh); display:inline-block; margin:0}
 .welcome{max-width:480px; margin:0 auto; padding:24px; text-align:left}
 .welcome h3{font-size:1.6rem; font-weight:800; margin:8px 0 6px}
@@ -206,10 +207,10 @@ button{touch-action:manipulation; -webkit-tap-highlight-color:transparent}
   <h3 id="wTitle">Sigarasız hayata hoş geldin</h3>
   <p class="muted">Birkaç bilgiyle sayacını kuralım. Bunları sonra Ayarlar’dan değiştirebilirsin.</p>
   <label>Günde kaç sigara içiyorsun
-    <input type="number" id="wPerDay" min="1" inputmode="numeric" placeholder="ör. 20">
+    <select id="wPerDay"></select>
   </label>
   <label>Bir paketin fiyatı (₺)
-    <input type="number" id="wPrice" min="1" inputmode="decimal" placeholder="ör. 100">
+    <select id="wPrice"></select>
   </label>
   <label>Bırakma tarihi ve saati (henüz belli değilse boş bırak)
     <input type="datetime-local" id="wQuit">
@@ -297,18 +298,18 @@ button{touch-action:manipulation; -webkit-tap-highlight-color:transparent}
       <input type="date" id="inMed">
     </label>
     <label>Günde kaç sigara içiyordun
-      <input type="number" id="inPerDay" min="1" inputmode="numeric">
+      <select id="inPerDay"></select>
     </label>
     <label>Bir paketin fiyatı (₺)
-      <input type="number" id="inPrice" min="1" inputmode="decimal">
+      <select id="inPrice"></select>
     </label>
     <p class="small muted" style="margin-top:4px">Neden bırakıyorsun? (dokunarak seç)</p>
     <div class="chips" id="reasonChips"></div>
     <label>Kumbara hedefi
-      <input type="text" id="inGoal">
+      <select id="inGoal"></select>
     </label>
     <label>Hedefin tutarı (₺)
-      <input type="number" id="inGoalPrice" min="1" inputmode="numeric">
+      <select id="inGoalPrice"></select>
     </label>
     <div class="row">
       <button class="btn" id="saveBtn">Kaydet</button>
@@ -658,11 +659,31 @@ $('todayDoses').addEventListener('click', e => {
   if (v) S.taken[k] = v; else delete S.taken[k];
   save(); renderMeds();
 });
+/* Klavyesiz seçim listeleri */
+const range = (a,b,st) => Array.from({length:Math.floor((b-a)/st)+1}, (_,i) => a + i*st);
+const PERDAY_OPTS = range(1,60,1);
+const PRICE_OPTS = range(20,500,5);
+const GOALPRICE_OPTS = [...range(500,5000,500), ...range(6000,20000,1000), ...range(25000,100000,5000), ...range(110000,250000,10000), ...range(300000,1000000,50000)];
+const GOAL_OPTS = ['Kendime bir ödül','Tatil','Yeni telefon','Bisiklet','Spor salonu üyeliği','Konser veya maç bileti','Ailemle güzel bir yemek','Sevdiğime hediye','Birikim'];
+const nf2 = new Intl.NumberFormat('tr-TR', {maximumFractionDigits:2});
+const perDayLbl = v => v + ' sigara' + (v === 10 ? ' · yarım paket' : v % 20 === 0 ? ` · ${v/20} paket` : '');
+const priceLbl = v => nf2.format(v) + ' ₺';
+const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function fillSelect(el, opts, lbl, cur, placeholder){
+  const list = opts.slice(), c = (cur === '' || cur == null || cur === 0) ? '' : String(cur);
+  if (c !== '' && !list.some(v => String(v) === c)){
+    if (typeof list[0] === 'number'){ list.push(+c); list.sort((a,b) => a-b); } else list.unshift(c);
+  }
+  el.innerHTML = (placeholder ? `<option value="">${placeholder}</option>` : '') + list.map(v => `<option value="${esc(v)}">${esc(lbl(v))}</option>`).join('');
+  el.value = c;
+}
 function fillForm(){
   $('inQuit').value = S.quit; $('inMed').value = S.medStart; $('inMedOn').checked = !!S.medOn;
   $('medDateLbl').hidden = !S.medOn;
-  $('inPerDay').value = S.perDay || ''; $('inPrice').value = S.price || '';
-  $('inGoal').value = S.goalName; $('inGoalPrice').value = S.goalPrice;
+  fillSelect($('inPerDay'), PERDAY_OPTS, perDayLbl, S.perDay, 'Seç');
+  fillSelect($('inPrice'), PRICE_OPTS, priceLbl, S.price, 'Seç');
+  fillSelect($('inGoal'), GOAL_OPTS, v => v, S.goalName);
+  fillSelect($('inGoalPrice'), GOALPRICE_OPTS, tl, S.goalPrice);
   renderChips($('reasonChips'));
 }
 function readForm(){
@@ -722,7 +743,7 @@ function showWelcome(on){
   document.querySelector('.sosbar').hidden = on;
 }
 function openWelcome(){
-  $('wPerDay').value = ''; $('wPrice').value = ''; $('wQuit').value = '';
+  fillSelect($('wPerDay'), PERDAY_OPTS, perDayLbl, '', 'Seç'); fillSelect($('wPrice'), PRICE_OPTS, priceLbl, '', 'Seç'); $('wQuit').value = '';
   renderChips($('wChips'));
   showWelcome(true);
 }
@@ -730,7 +751,7 @@ $('wMedOn').addEventListener('change', () => { $('wMedLbl').hidden = !$('wMedOn'
 bindChips($('wChips'));
 $('wStart').onclick = () => {
   const per = +$('wPerDay').value, price = +$('wPrice').value;
-  if (!per || !price){ $('wErr').textContent = 'Günlük sigara sayısını ve paket fiyatını gir.'; return; }
+  if (!per || !price){ $('wErr').textContent = 'Günlük sigara sayısını ve paket fiyatını seç.'; return; }
   if ($('wMedOn').checked && !$('wMed').value){ $('wErr').textContent = 'İlaca başlama tarihini gir ya da kutucuğu kaldır.'; return; }
   S.perDay = per; S.price = price; S.quit = $('wQuit').value;
   S.medOn = $('wMedOn').checked; S.medStart = S.medOn ? $('wMed').value : '';
